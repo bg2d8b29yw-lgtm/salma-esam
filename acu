@@ -1,0 +1,229 @@
+#include <iostream>
+#include <string> 
+
+
+using namespace std;
+
+
+
+class person {
+protected:
+    string name;
+
+public:
+    void setName(string n) {
+        name = n;
+    }
+    string getName() {
+        return name; // Fixed: Now returns the actual member 'name'
+    }
+};
+
+class Student : public person {
+private:
+    float GPA;
+    string major;
+
+public:
+    void setStudentData(string n, float g, string m) {
+        name = n;
+        GPA = g;
+        major = m;
+    }
+
+    float getGPA() {
+        return GPA;
+    }
+
+    string getMajor() {
+        return major;
+    }
+
+    /* void displayStudent() {
+         cout << "Name : " << name << endl;
+         cout << "GPA : " << GPA << endl;
+         cout << "Major : " << major << endl;
+     }*/
+
+    friend void compareGPA(Student s1, Student s2);
+};
+
+void compareGPA(Student s1, Student s2) {
+    if (s1.GPA > s2.GPA) {
+        cout << s1.getName() << " has higher GPA " << endl;
+    }
+    else {
+        cout << s2.getName() << " has higher GPA " << endl;
+    }
+}
+
+class Scholarship {
+private:
+    string name;
+    float requiredGPA;
+    string major;
+    string deadline;
+
+public:
+    void setScholarship(string n, float g, string m, string d) {
+        name = n;
+        requiredGPA = g;
+        major = m;
+        deadline = d;
+    }
+
+    void displayScholarship() {
+        cout << "Scholarship : " << name << endl;
+        cout << "Required GPA : " << requiredGPA << endl;
+        cout << "Major : " << major << endl;
+        cout << "Deadline : " << deadline << endl;
+    }
+
+    // Overloading
+    void displayScholarship(bool full) {
+        if (full) {
+            displayScholarship();
+            cout << "More details ... " << endl;
+        }
+        else {
+            cout << name << endl;
+        }
+    }
+
+    bool checkEligibility(Student s) {
+        if (s.getGPA() >= requiredGPA && s.getMajor() == major) {
+            return true;
+        }
+        return false;
+    }
+};
+
+class Application {
+private:
+    Student student;
+    Scholarship scholarship;
+    string status;
+
+public:
+    void apply(Student s, Scholarship sc) {
+        student = s;
+        scholarship = sc;
+
+        if (sc.checkEligibility(s)) {
+            status = "Accepted";
+        }
+        else {
+            status = "Rejected";
+        }
+    }
+
+    void displayResult() {
+        cout << "Application Result : " << status << endl;
+    }
+};
+
+
+
+
+int main() {
+    Scholarship scholarships[4];
+    scholarships[0].setScholarship("USA Scholarship", 3.0, "Any", "31 Dec");
+    scholarships[1].setScholarship("Germany Scholarship", 3.0, "CS", "30 June");
+    scholarships[2].setScholarship("Turkey Scholarship", 2.5, "Mass Communication", "15 July");
+    scholarships[3].setScholarship("UK Scholarship", 3.5, "Medical", "1 May");
+
+    while (true) {
+        int choice;
+
+        cout << "\n ********* MENU *********\n";
+
+        cout << "1. Show Scholarships" << endl;
+        cout << "2. Apply" << endl;
+        cout << "3. Exit" << endl;
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            for (int i = 1; i <= 3; i++) {
+                scholarships[i].displayScholarship(true);
+                cout << "*********************************" << endl;
+            }
+        }
+
+
+
+
+
+        else if (choice == 2) {
+            Student s;
+            string name, major;
+            float gpa;
+            while (true) {
+                cout << "Enter your name : ";
+                cin.ignore();
+                getline(cin, name);
+
+                bool has_number = false;
+                for (char c : name) {
+                    if (isdigit(c)) {
+
+                        has_number = true;
+                        break;
+                    }
+                }
+                if (has_number || name.empty()) {
+                    cout << "Name should not contain numbers or be empty. Please try again." << endl;
+                    //   continue; // Skip the rest of the loop and prompt again
+                }
+                else
+                {
+                    break;
+                }
+            }
+            cout << "Enter your major : ";
+            cin >> major;
+
+
+            cout << "Enter your GPA : ";
+            cin >> gpa;
+            while (cin.fail() || gpa <= 0 || gpa > 4) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                cout << "GPA should be between 0 and 4. Please try again." << endl;
+                cout << "Enter your GPA : ";
+                cin >> gpa;
+
+            }
+
+            s.setStudentData(name, gpa, major);
+
+            int choiceScholarship;
+            cout << "Choose Scholarship (1 - 3) : ";
+            cin >> choiceScholarship;
+
+            if (choiceScholarship >= 1 && choiceScholarship <= 3) {
+                Application app;  // connect between scholarship and student     " accepted or not "  
+                app.apply(s, scholarships[choiceScholarship]);   
+                app.displayResult();
+            }
+            else {
+                cout << "Invalid scholarship choice." << endl;
+            }
+        }
+
+
+
+        else if (choice == 3) {
+            cout << "Exiting..." << endl;
+            break;
+        }
+        else {
+
+            cout << "Invalid choice. Please try again." << endl;
+        }
+    }
+
+
+    return 0;
+}
